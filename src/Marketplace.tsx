@@ -514,62 +514,157 @@ export function Marketplace({
     [custom, game, debouncedQuery, sort, verified],
   );
   const visibleListings = listings.slice(0, visibleCount);
+  const featuredListing = listings[0];
   return (
     <section className="marketplace-page">
-      <div className="marketplace-heading">
-        <div>
-          <p className="eyebrow">MARKETPLACE</p>
-          <h1>Marketplace</h1>
-          <p className="subheading">Browse and discover gaming accounts.</p>
+      <div className="marketplace-content">
+        <header className="market-hero">
+          <div className="market-hero-copy">
+            <p className="market-kicker">
+              <span /> THE PLAYER-TO-PLAYER MARKETPLACE
+            </p>
+            <h1>
+              Find your next
+              <br />
+              <span>favorite game.</span>
+            </h1>
+            <p className="market-hero-description">
+              Discover standout accounts from the community and keep every
+              transaction organized in one protected workspace.
+            </p>
+            <div className="market-hero-actions">
+              <button className="primary-button" onClick={onRequest}>
+                Start a protected trade <span aria-hidden="true">↗</span>
+              </button>
+              <button className="market-secondary-button" onClick={onSell}>
+                List your account
+              </button>
+            </div>
+            <div className="market-hero-proof">
+              <span><i>✓</i> Seller ratings</span>
+              <span><i>⌁</i> Protected workspace</span>
+              <span><i>◈</i> Curated listings</span>
+            </div>
+          </div>
+          <div className="market-hero-visual" aria-label="Featured game account">
+            {featuredListing && (
+              <button
+                className="market-feature-card"
+                onClick={() => chooseListing(featuredListing)}
+                aria-label={`View featured listing: ${featuredListing.title}`}
+              >
+                <div className={`market-feature-art ${featuredListing.tone}`}>
+                  <span>{featuredListing.short}</span>
+                  <small>FEATURED LISTING</small>
+                  <i aria-hidden="true">✦</i>
+                </div>
+                <div className="market-feature-details">
+                  <div>
+                    <small>{featuredListing.game} · {featuredListing.region}</small>
+                    <strong>{featuredListing.title}</strong>
+                  </div>
+                  <span>${featuredListing.price.toFixed(2)}</span>
+                </div>
+                <div className="market-feature-seller">
+                  <span className="market-feature-avatar">{featuredListing.avatar}</span>
+                  <span>{featuredListing.seller}</span>
+                  <b>★ {featuredListing.rating.toFixed(1)}</b>
+                  {featuredListing.verified && <i>✓ Verified</i>}
+                </div>
+              </button>
+            )}
+            <div className="market-orbit market-orbit-one" />
+            <div className="market-orbit market-orbit-two" />
+          </div>
+        </header>
+
+        <div className="market-game-section">
+          <div className="market-section-heading">
+            <div>
+              <p className="eyebrow">PICK YOUR PLAY</p>
+              <h2>Browse by game</h2>
+            </div>
+            <span>{listings.length.toLocaleString()} listings</span>
+          </div>
+          <div className="market-game-filters" role="group" aria-label="Filter listings by game">
+            <button
+              className={game === "All games" ? "selected" : ""}
+              aria-pressed={game === "All games"}
+              onClick={() => setGame("All games")}
+            >
+              All games
+            </button>
+            {gameOptions.map((item) => (
+              <button
+                className={game === item ? "selected" : ""}
+                aria-pressed={game === item}
+                key={item}
+                onClick={() => setGame(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="marketplace-heading-actions">
-          <button className="outline-button" onClick={onSell}>
-            ＋ Sell your account
-          </button>
-          <button className="primary-button" onClick={onRequest}>
-            Request a middleman
-          </button>
+
+        <div className="marketplace-toolbar">
+          <label className="market-search">
+            <span aria-hidden="true">⌕</span>
+            <input
+              aria-label="Search listings"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search games, ranks, or features..."
+            />
+            <kbd>⌘ K</kbd>
+          </label>
+          <label className="market-sort">
+            <span>Sort by</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value)}>
+              <option>Recommended</option>
+              <option>Newest</option>
+              <option>Lowest Price</option>
+              <option>Highest Price</option>
+              <option>Highest Rated</option>
+            </select>
+          </label>
+          <label className="market-verified-toggle">
+            <input
+              type="checkbox"
+              checked={verified}
+              onChange={(e) => setVerified(e.target.checked)}
+            />
+            <span>Verified only</span>
+          </label>
+          <div className="market-layout-toggle" role="group" aria-label="Listing layout">
+            <button
+              className={layout === "grid" ? "active" : ""}
+              aria-label="Grid layout"
+              aria-pressed={layout === "grid"}
+              onClick={() => { setLayout("grid"); localStorage.setItem("gameguard-market-layout", "grid"); }}
+            >
+              ▦
+            </button>
+            <button
+              className={layout === "list" ? "active" : ""}
+              aria-label="List layout"
+              aria-pressed={layout === "list"}
+              onClick={() => { setLayout("list"); localStorage.setItem("gameguard-market-layout", "list"); }}
+            >
+              ☷
+            </button>
+          </div>
         </div>
-      </div>
-      <div className="marketplace-toolbar">
-        <div className="market-search">
-          ⌕
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search game accounts..."
-          />
+
+        <div className="marketplace-meta">
+          <div>
+            <p className="eyebrow">THE MARKET</p>
+            <h2>Explore accounts</h2>
+          </div>
+          <span>
+            {loading ? "Finding listings..." : `${listings.length.toLocaleString()} accounts available`}
+          </span>
         </div>
-        <select value={game} onChange={(e) => setGame(e.target.value)}>
-          <option>All games</option>
-          {gameOptions.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value)}>
-          <option>Recommended</option>
-          <option>Newest</option>
-          <option>Lowest Price</option>
-          <option>Highest Price</option>
-          <option>Highest Rated</option>
-        </select>
-        <label className="verified-filter">
-          <input
-            type="checkbox"
-            checked={verified}
-            onChange={(e) => setVerified(e.target.checked)}
-          />{" "}
-          Verified only
-        </label>
-        <button className={layout === "grid" ? "grid-toggle active" : "grid-toggle"} onClick={() => { setLayout("grid"); localStorage.setItem("gameguard-market-layout", "grid"); }}>▦</button>
-        <button className={layout === "list" ? "grid-toggle active" : "grid-toggle"} onClick={() => { setLayout("list"); localStorage.setItem("gameguard-market-layout", "list"); }}>☷</button>
-      </div>
-      <div className="marketplace-meta">
-        <span>{loading ? "Loading listings..." : `${listings.length} accounts available`}</span>
-        <span>
-          All listings are screened for safe in-platform transactions.
-        </span>
-      </div>
       {loading ? (
         <div className={layout === "list" ? "listing-grid listing-list" : "listing-grid"}>
           {Array.from({ length: layout === "list" ? 6 : 8 }, (_, index) => (
@@ -626,6 +721,7 @@ export function Marketplace({
           onToast={onToast}
         />
       )}
+      </div>
     </section>
   );
 }
@@ -643,12 +739,34 @@ function ListingCard({
 }) {
   return (
     <article className="listing-card">
-      <button className={`listing-art ${listing.tone}`} onClick={onClick}>
-        <span>{listing.short}</span>
-        <b aria-label={favorite ? "Remove favorite" : "Add favorite"} onClick={(event) => { event.stopPropagation(); onFavorite(); }}>{favorite ? "♥" : "♡"}</b>
-      </button>
+      <div className={`listing-art ${listing.tone}`}>
+        <button
+          className="listing-art-open"
+          onClick={onClick}
+          aria-label={`View ${listing.title}`}
+        >
+          <span>{listing.short}</span>
+          <small>{listing.game}</small>
+        </button>
+        <button
+          className="favorite-toggle"
+          aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
+          aria-pressed={favorite}
+          onClick={onFavorite}
+        >
+          {favorite ? "♥" : "♡"}
+        </button>
+        {listing.verified && <span className="listing-art-verified">✓ VERIFIED</span>}
+      </div>
       <div className="listing-body">
-        {listing.verified && <div className="verified-badge">✓ VERIFIED SELLER</div>}
+        <div className="listing-topline">
+          {listing.verified ? (
+            <span className="verified-badge">✓ VERIFIED SELLER</span>
+          ) : (
+            <span className="listing-unverified">COMMUNITY LISTING</span>
+          )}
+          <span className="listing-rating">★ {listing.rating.toFixed(1)}</span>
+        </div>
         <button className="listing-title" onClick={onClick}>
           {listing.title}
         </button>
@@ -662,13 +780,16 @@ function ListingCard({
           <div className="avatar tiny purple">{listing.avatar}</div>
           <div>
             <strong>{listing.seller}</strong>
-              <small>{listing.verified && "✓ Verified Seller · "}<span>{listing.rating ? `★★★★★ ${listing.rating}` : "Rating unavailable"}</span></small>
+            <small>{listing.verified ? "Trusted seller" : "Seller profile"} · {listing.region}</small>
           </div>
         </div>
         <div className="listing-bottom">
-          <strong>${listing.price.toFixed(2)}</strong>
-          <button className="view-account" onClick={onClick}>
-            View account →
+          <div>
+            <small>PRICE</small>
+            <strong>${listing.price.toFixed(2)}</strong>
+          </div>
+          <button className="view-account" onClick={onClick} aria-label={`View ${listing.title}`}>
+            View details <span aria-hidden="true">↗</span>
           </button>
         </div>
       </div>
@@ -691,17 +812,18 @@ function ListingDetail({
       className="listing-overlay"
       onMouseDown={(e) => e.target === e.currentTarget && close()}
     >
-      <div className="listing-detail">
+      <div className="listing-detail" role="dialog" aria-modal="true" aria-labelledby="listing-detail-title">
         <button className="detail-close" onClick={close}>
+          <span className="sr-only">Close listing details</span>
           ×
         </button>
         <div className={`detail-art ${listing.tone}`}>
           <span>{listing.short}</span>
-          <small>IMAGE GALLERY · ACCOUNT PREVIEW</small>
+          <small>{listing.game.toUpperCase()} · ACCOUNT PREVIEW</small>
         </div>
         <div className="detail-copy">
-          <div className="verified-badge">✓ VERIFIED SELLER</div>
-          <h2>{listing.title}</h2>
+          {listing.verified && <div className="verified-badge">✓ VERIFIED SELLER</div>}
+          <h2 id="listing-detail-title">{listing.title}</h2>
           <p className="detail-game">
             {listing.game} · {listing.region}
           </p>
@@ -751,7 +873,7 @@ function ListingDetail({
           </div>
           <p className="detail-notice">
             Please comply with the relevant game publisher Terms of Service and
-            platform rules. Never share account s in marketplace
+            platform rules. Never share account credentials in marketplace
             messages.
           </p>
         </div>
